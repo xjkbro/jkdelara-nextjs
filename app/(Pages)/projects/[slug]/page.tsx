@@ -1,6 +1,7 @@
 import useSWR from "swr";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { primaryUrl } from "@/lib/seo";
 import { updateView } from "@/lib/views";
 import Link from "next/link";
 
@@ -15,6 +16,7 @@ export async function generateMetadata({
         : "";
 
     return {
+        alternates: { canonical: primaryUrl(`/projects/${params.slug}`) },
         title: note?.data[0]?.attributes?.name,
         description: note?.data[0]?.attributes?.title,
         twitter: {

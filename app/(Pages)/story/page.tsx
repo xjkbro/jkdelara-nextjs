@@ -2,7 +2,7 @@
 import StoryScroller from "./StoryScroller";
 // import StoryPanel from "./story";
 
-export const metadata = { title: "Story" };
+export const metadata = { title: "Story", alternates: { canonical: "/story" } };
 
 export default async function Story() {
     const stories = await getStories();

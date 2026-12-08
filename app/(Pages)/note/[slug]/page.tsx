@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import NutritionLabel from "@/components/NutritionLabel/NutritionLabel";
 import type { Metadata } from "next";
+import { primaryUrl } from "@/lib/seo";
 import { updateView } from "@/lib/views";
 
 export async function generateMetadata({
@@ -15,6 +16,7 @@ export async function generateMetadata({
         ? note?.data[0]?.attributes?.feature?.data?.attributes?.url
         : "";
     return {
+        alternates: { canonical: primaryUrl(`/note/${params.slug}`) },
         title: note?.data[0]?.attributes?.title,
         description: note?.data[0]?.attributes?.summary,
         twitter: {

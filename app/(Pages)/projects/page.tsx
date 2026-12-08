@@ -1,6 +1,7 @@
 import SingleProject from "./project";
 
-export const metadata = { title: "Projects" };
+import { primaryUrl } from "@/lib/seo";
+export const metadata = { title: "Projects", alternates: { canonical: primaryUrl("/projects") } };
 
 export default async function Projects() {
     const projects = await getProjects();

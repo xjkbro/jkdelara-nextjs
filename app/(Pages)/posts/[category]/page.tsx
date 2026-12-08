@@ -6,6 +6,11 @@ import Link from "next/link";
 import clsx from "clsx";
 import { noteCategories } from "@/constants/noteCategories";
 import NoteViews from "@/components/NoteViews";
+import { primaryUrl } from "@/lib/seo";
+
+export function generateMetadata({ params }: { params: { category: string } }) {
+    return { alternates: { canonical: primaryUrl(`/notes/${params.category}`) } };
+}
 const getNotesInCatFromParams = async (catId: string) => {
     const notes = allNotes.filter((note) => {
         if (note?.categories?.includes(catId)) {

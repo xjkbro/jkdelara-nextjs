@@ -13,7 +13,7 @@ import FeaturedProjectsBlock from "@/components/FeaturedProjectsBlock";
 import SkillBlock from "@/components/SkillBlock";
 import CallToAction from "@/components/CallToAction";
 
-export const metadata = { ...meta, title: "Home" };
+export const metadata = { ...meta, title: "Home", alternates: { canonical: "/" } };
 
 export default async function Home() {
     const data = await getQuote();

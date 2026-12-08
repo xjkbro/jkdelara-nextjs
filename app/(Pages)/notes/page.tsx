@@ -6,7 +6,8 @@ import Pages from "./pagination";
 import { currentPageSetup } from "@/lib/pagination";
 // import NoteGrid from "./NoteGrid";
 
-export const metadata = { title: "Notes" };
+import { primaryUrl } from "@/lib/seo";
+export const metadata = { title: "Notes", alternates: { canonical: primaryUrl("/notes") } };
 
 export default async function Notes({
     searchParams,

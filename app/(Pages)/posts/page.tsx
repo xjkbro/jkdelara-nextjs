@@ -3,6 +3,9 @@ import { allNotes } from "contentlayer/generated";
 import Link from "next/link";
 import NoteViews from "@/components/NoteViews";
 import { noteCategories } from "@/constants/noteCategories";
+import { primaryUrl } from "@/lib/seo";
+
+export const metadata = { title: "Notes", alternates: { canonical: primaryUrl("/notes") } };
 
 export default async function Notes() {
     //sort allNotes by publishedDate

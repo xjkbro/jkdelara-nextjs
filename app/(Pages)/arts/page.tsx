@@ -7,6 +7,7 @@ import { Suspense } from "react";
 
 export const metadata = {
     title: "Arts",
+    alternates: { canonical: "/arts" },
 };
 
 export default async function Art() {

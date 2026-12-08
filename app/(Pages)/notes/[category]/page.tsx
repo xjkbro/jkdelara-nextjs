@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { primaryUrl } from "@/lib/seo";
 import NoteHeading from "../NoteHeading";
 import NoteNav from "../NoteNav";
 import SingleNote from "../singleNote";
@@ -7,8 +8,11 @@ import { currentPageSetup } from "@/lib/pagination";
 
 export async function generateMetadata({ params, searchParams }) {
     const category: string = params.category;
-    const catInfo = await getCategoryInfo(category);
-    return { title: catInfo.data[0].attributes.title };
+    const catInfo = await getCategoryInfo(category).catch(() => null);
+    return {
+        title: catInfo?.data?.[0]?.attributes?.title ?? category,
+        alternates: { canonical: primaryUrl(`/notes/${category}`) },
+    };
 }
 
 export default async function Category({

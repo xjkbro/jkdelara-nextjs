@@ -1,6 +1,8 @@
 import { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export const meta: Metadata = {
+    metadataBase: new URL(SITE_URL),
     title: "Home | Jason-Kyle De Lara",
     description:
         "A Full-Stack Developer based in Southern California. I help transform businesses ideas into tangible full scale application. ",
@@ -76,7 +78,7 @@ export const meta: Metadata = {
         title: "Jason-Kyle De Lara",
         description:
             "A Full-Stack Developer based in Southern California. I help transform businesses ideas into tangible full scale application. ",
-        url: "https://jkdelara.com",
+        url: SITE_URL,
         siteName: "JKDELARA",
         images: [
             {

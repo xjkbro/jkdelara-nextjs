@@ -14,6 +14,15 @@ const getNotesFromParams = async (slug: string) => {
     return note;
 };
 import { noteCategories } from "@/constants/noteCategories";
+import { postCanonical } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+    const note = await getNotesFromParams(params.slug);
+    return {
+        title: note?.title,
+        alternates: { canonical: postCanonical(params.slug) },
+    };
+}
 
 export default async function Note({ params }) {
     const note = await getNotesFromParams(params.slug);
