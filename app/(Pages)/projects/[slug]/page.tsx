@@ -1,107 +1,98 @@
-import useSWR from "swr";
 import Image from "next/image";
-import type { Metadata } from "next";
-import { primaryUrl } from "@/lib/seo";
-import { updateView } from "@/lib/views";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import Views from "@/components/Views";
+import { api } from "@/lib/api";
+import { primaryUrl } from "@/lib/seo";
 
 export async function generateMetadata({
     params,
 }: {
     params: { slug: string };
 }): Promise<Metadata> {
-    const note = await getProjectMetaData(params?.slug);
-    const img = note?.data[0]?.attributes?.image?.data?.attributes?.url
-        ? note?.data[0]?.attributes?.image?.data?.attributes?.url
-        : "";
-
+    const project = await api.project(params.slug);
+    if (!project) return {};
     return {
         alternates: { canonical: primaryUrl(`/projects/${params.slug}`) },
-        title: note?.data[0]?.attributes?.name,
-        description: note?.data[0]?.attributes?.title,
+        title: project.title,
+        description: project.description,
         twitter: {
             card: "summary_large_image",
-            title: note?.data[0]?.attributes?.name,
-            description: note?.data[0]?.attributes?.title,
+            title: project.title,
+            description: project.description,
             creator: "@json_delara",
             creatorId: "1640890839705718784",
-            images: [img],
+            images: project.image ? [project.image] : [],
         },
     };
 }
-export default async function Note({
-    params,
-    searchParams,
-}: {
-    params: { slug: string };
-    searchParams?: { [key: string]: string | string[] | undefined };
-}) {
-    const slug: string = params.slug;
-    const res = await getProject(slug);
-    const views = await updateView("projects", slug);
 
-    const project = res.data[0];
+export default async function ProjectPage({ params }: { params: { slug: string } }) {
+    const project = await api.project(params.slug);
+    if (!project) notFound();
+
+    const links = [
+        project.live && { name: "Live", href: project.live },
+        project.github && { name: "GitHub", href: project.github },
+    ].filter((link): link is { name: string; href: string } => Boolean(link));
+
     return (
         <article className="w-[90vw] md:w-2/3 mx-auto mb-12">
-            <Image
-                src={project?.attributes?.image?.data?.attributes?.url}
-                width={800}
-                height={800}
-                className="object-contain object-top w-full md:h-[50vh] mb-4"
-                alt={project.attributes.title}
-            />
-            <div
-                id="feature-image"
-                className="mx-auto font-thin prose dark:prose-invert"
-            >
+            {project.video ? (
+                <video
+                    src={project.video}
+                    poster={project.image ?? undefined}
+                    controls
+                    className="object-contain object-top w-full md:h-[50vh] mb-4"
+                />
+            ) : (
+                project.image && (
+                    <Image
+                        src={project.image}
+                        width={800}
+                        height={800}
+                        className="object-contain object-top w-full md:h-[50vh] mb-4"
+                        alt={project.title}
+                    />
+                )
+            )}
+            <div id="feature-image" className="mx-auto font-thin prose dark:prose-invert">
                 <h1 className="">
-                    {project.attributes.title}
-                    <span className="text-sm align-middle ml-2 font-light dark:text-fourth text-third">
-                        {views} views
-                    </span>
+                    {project.title}
+                    <Views
+                        path={`/projects/${project.slug}`}
+                        className="text-sm align-middle ml-2 font-light dark:text-fourth text-third"
+                    />
                 </h1>
+                <p className="lead">{project.description}</p>
                 <ul className="flex flex-wrap gap-1 list-none pl-0">
-                    {project.attributes.technologies.data.map((tech) => (
+                    {project.technologies?.map((tech) => (
                         <li
                             className="px-4 py-2 mr-1 text-sm font-semibold text-white rounded-full whitespace-nowrap dark:text-white bg-seventh"
-                            key={tech.id}
+                            key={tech}
                         >
-                            {tech.attributes.name}
+                            {tech}
                         </li>
                     ))}
                 </ul>
-                <div
-                    className=""
-                    dangerouslySetInnerHTML={{
-                        __html: project.attributes.description,
-                    }}
-                />
-                <h2>Links</h2>
-                {project.attributes.links.map((source) => (
-                    <Link className="mr-4" key={source.id} href={source.link}>
-                        {source.name}
-                    </Link>
-                ))}
+                <div dangerouslySetInnerHTML={{ __html: project.html }} />
+                {project.hosting && (
+                    <p>
+                        <strong>Hosting:</strong> {project.hosting}
+                    </p>
+                )}
+                {links.length > 0 && (
+                    <>
+                        <h2>Links</h2>
+                        {links.map((link) => (
+                            <Link className="mr-4" key={link.name} href={link.href}>
+                                {link.name}
+                            </Link>
+                        ))}
+                    </>
+                )}
             </div>
         </article>
     );
-}
-
-async function getProject(slug: string) {
-    const URL =
-        "https://cms.jkdelara.com/api/projects?filters[slug][$eq]=" +
-        slug +
-        "&fields[0]=name&fields[1]=description&fields[3]=title&fields[3]=slug&populate[links]=*&populate[technologies][fields][0]=name&populate[image][fields][0]=url";
-    // const res = await fetch(URL, { next: { revalidate: 60 } })
-    const res = await fetch(URL, { cache: "no-store" });
-
-    return res.json();
-}
-async function getProjectMetaData(slug: string) {
-    const URL =
-        "https://cms.jkdelara.com/api/projects?filters[slug][$eq]=" +
-        slug +
-        "&fields[0]=name&fields[1]=description&fields[3]=title&populate[image][fields][0]=url";
-    const res = await fetch(URL, { cache: "no-store" });
-    return res.json();
 }

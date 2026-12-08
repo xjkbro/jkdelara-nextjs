@@ -50,10 +50,16 @@ export default async function Art() {
     );
 }
 
+// TODO: photos lived in the old Strapi CMS, which is gone. Until they move to
+// the API, the gallery renders empty instead of failing the build.
 async function getArt() {
-    const res = await fetch(
-        "https://cms.jkdelara.com/api/photos?populate[photograph][fields][0]=url",
-        { next: { revalidate: 120 } }
-    );
-    return res.json();
+    try {
+        const res = await fetch(
+            "https://cms.jkdelara.com/api/photos?populate[photograph][fields][0]=url",
+            { next: { revalidate: 120 } }
+        );
+        return await res.json();
+    } catch {
+        return { data: [] };
+    }
 }

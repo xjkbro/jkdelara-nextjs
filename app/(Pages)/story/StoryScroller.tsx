@@ -2,13 +2,14 @@
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import { Roboto_Slab } from "next/font/google";
+import type { Experience } from "@/lib/api";
 const robotoSlab = Roboto_Slab({ subsets: ["latin"] });
 
-export default function StoryScroller({ stories }) {
+export default function StoryScroller({ stories }: { stories: Experience[] }) {
     return (
         <div className="w-[90vw] md:w-2/3 mx-auto">
             <div className="mb-8 pb-16 px-6 mx-auto max-w-screen-xl ">
-                {stories.data.map((story, i) => (
+                {stories.map((story, i) => (
                     <motion.section
                         initial={{
                             opacity: 0,
@@ -35,17 +36,24 @@ export default function StoryScroller({ stories }) {
                                         robotoSlab.className
                                     )}
                                 >
-                                    {story.attributes.name}
+                                    {story.organization}
                                 </h2>
                                 <div className="md:hidden block">
                                     {DisplayDateRange(story)}
                                 </div>
                                 <h4 className="text-2xl md:text-3xl mb-3 font-semibold dark:text-seventh text-third">
-                                    {story.attributes.title}
+                                    {story.title}
                                 </h4>
                                 <p className="text-sm font-normal font-mono">
-                                    {story.attributes.summary}
+                                    {story.summary}
                                 </p>
+                                {story.highlights.length > 0 && (
+                                    <ul className="mt-3 list-disc pl-5 space-y-1 text-sm font-light">
+                                        {story.highlights.map((point) => (
+                                            <li key={point}>{point}</li>
+                                        ))}
+                                    </ul>
+                                )}
                             </div>
                         </div>
                     </motion.section>
@@ -55,19 +63,10 @@ export default function StoryScroller({ stories }) {
     );
 }
 
-const DisplayDateRange = (story) => {
-    const startDate = new Date(story.attributes.started);
-    const start = startDate.toLocaleDateString("en-US", {
-        year: "numeric",
-    });
-
-    let end: Date | string = "Present";
-    if (story.attributes.ended != null) {
-        end = new Date(story.attributes.ended);
-        end = end.toLocaleDateString("en-US", {
-            year: "numeric",
-        });
-    }
+// Dates are "YYYY-MM" or "YYYY"; only the year is shown. No end means ongoing.
+const DisplayDateRange = (story: Experience) => {
+    const start = story.start.slice(0, 4);
+    const end = story.end?.slice(0, 4) ?? "Present";
     return (
         <div className="flex md:flex-col items-center md:justify-center md:p-12 md:w-72 md:h-72 rounded-full md:bg-first dark:md:opacity-70 md:opacity-50">
             <div className="text-slate-200 font-bold text-xl md:text-3xl">

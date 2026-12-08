@@ -5,19 +5,24 @@ import Link from "next/link";
 import clsx from "clsx";
 
 import { usePathname } from "next/navigation";
-import { Fragment } from "react";
+import type { Category } from "@/lib/api";
+import { categoryInfo } from "@/constants/noteCategories";
 
 const navLinks = {
     "/notes": {
         name: "All Notes",
     },
 };
-export default function NoteNav({ categories, results }) {
-    categories?.data?.map((cat) => {
-        navLinks[`/notes/${cat.attributes.slug}`] = {
-            name: `${cat.attributes.title}`,
-        };
-    });
+export default function NoteNav({
+    categories,
+    results,
+}: {
+    categories: Category[];
+    results: number;
+}) {
+    for (const cat of categories) {
+        navLinks[`/notes/${cat.slug}`] = { name: categoryInfo(cat.slug).name.singular };
+    }
     let pathname = usePathname() || "/notes";
 
     return (

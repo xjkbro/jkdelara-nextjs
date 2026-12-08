@@ -1,79 +1,37 @@
 import Link from "next/link";
-import { primaryUrl } from "@/lib/seo";
+import { notFound } from "next/navigation";
 import NoteHeading from "../NoteHeading";
 import NoteNav from "../NoteNav";
 import SingleNote from "../singleNote";
-import Pages from "../pagination";
-import { currentPageSetup } from "@/lib/pagination";
+import { api } from "@/lib/api";
+import { categoryInfo } from "@/constants/noteCategories";
+import { primaryUrl } from "@/lib/seo";
 
-export async function generateMetadata({ params, searchParams }) {
-    const category: string = params.category;
-    const catInfo = await getCategoryInfo(category).catch(() => null);
+export function generateMetadata({ params }: { params: { category: string } }) {
     return {
-        title: catInfo?.data?.[0]?.attributes?.title ?? category,
-        alternates: { canonical: primaryUrl(`/notes/${category}`) },
+        title: categoryInfo(params.category).name.singular,
+        alternates: { canonical: primaryUrl(`/notes/${params.category}`) },
     };
 }
 
-export default async function Category({
-    params,
-    searchParams,
-}: {
-    params: { category: string };
-    searchParams?: { [key: string]: string | string[] | undefined };
-}) {
-    const currentPage = currentPageSetup(searchParams);
-    const category: string = params.category;
-    const catInfo = await getCategoryInfo(category);
-    const catNotes = await getCategoryNotes(category, currentPage);
-    const categories = await getCategories();
-    const postData = catNotes.data[0];
+export default async function Category({ params }: { params: { category: string } }) {
+    const [notes, categories] = await Promise.all([
+        api.notes({ category: params.category }),
+        api.categories(),
+    ]);
+    if (notes.length === 0) notFound();
+
     return (
         <div className="w-[90vw] md:w-2/3 mx-auto">
-            <NoteHeading category={catInfo.data[0]} />
-            <NoteNav
-                categories={categories}
-                results={catNotes.meta.pagination.total}
-            />
+            <NoteHeading category={categoryInfo(params.category)} />
+            <NoteNav categories={categories} results={notes.length} />
             <div className="grid gap-2 md:grid-cols-2 h-j min-h-[20vh]">
-                {catNotes.data.map((note, i) => (
-                    <Link key={note.id} href={"/note/" + note.attributes.slug}>
+                {notes.map((note, i) => (
+                    <Link key={note.slug} href={"/note/" + note.slug}>
                         <SingleNote note={note} i={i} />
                     </Link>
                 ))}
             </div>
-            {/* <Pages meta={catNotes.meta} page={currentPage} /> */}
         </div>
     );
-}
-
-async function getCategoryNotes(slug: string, page: string | number) {
-    // const URL =
-    //     "https://cms.jkdelara.com/api/posts?filters[categories][slug][$eq]=" +
-    //     slug +
-    //     "&populate=*&sort=publishedAt:desc&pagination[pageSize]=10&pagination[page]=" +
-    //     page;
-    const URL =
-        "https://cms.jkdelara.com/api/posts?filters[categories][slug][$eq]=" +
-        slug +
-        "&populate=*&sort=publishedAt:desc";
-    // console.log(URL)
-    const res = await fetch(URL, { cache: "no-store" });
-    return res.json();
-}
-async function getCategoryInfo(slug: string) {
-    const URL =
-        "https://cms.jkdelara.com/api/categories?filters[slug][$eq]=" +
-        slug +
-        "&populate=*";
-    // console.log(URL)
-    const res = await fetch(URL, { cache: "no-store" });
-    return res.json();
-}
-async function getCategories() {
-    const res = await fetch(
-        "https://cms.jkdelara.com/api/categories?populate=*",
-        { cache: "no-store" }
-    );
-    return res.json();
 }

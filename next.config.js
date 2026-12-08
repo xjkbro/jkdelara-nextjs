@@ -1,17 +1,35 @@
-const { withContentlayer } = require("next-contentlayer");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
         domains: [
+            "api.jkdelara.com",
+            "localhost",
             "res.cloudinary.com",
             "i.scdn.co",
-            "localhost",
             "jkdelara.com",
             "jsondelara.com",
             "images.unsplash.com",
         ],
     },
+    async redirects() {
+        // /posts was an older copy of the notes; send old links to /notes.
+        // Two of its notes were saved under slugs that differ from the published ones.
+        return [
+            { source: "/posts", destination: "/notes", permanent: true },
+            { source: "/posts/:category", destination: "/notes/:category", permanent: true },
+            {
+                source: "/post/animating-sv-gs-with-html-and-css",
+                destination: "/note/animating-svgs-with-html-and-css",
+                permanent: true,
+            },
+            {
+                source: "/post/created-loading-animation-with-svgs",
+                destination: "/note/created-a-loading-animation-to-my-website-with-svgs",
+                permanent: true,
+            },
+            { source: "/post/:slug", destination: "/note/:slug", permanent: true },
+        ];
+    },
 };
-// module.exports = nextConfig;
 
-module.exports = withContentlayer(nextConfig);
+module.exports = nextConfig;

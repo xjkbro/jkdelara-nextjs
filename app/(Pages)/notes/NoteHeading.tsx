@@ -1,6 +1,8 @@
 "use client";
 import { motion } from "framer-motion";
-export default function NoteHeading({ category }) {
+import type { NoteCategory } from "@/constants/noteCategories";
+
+export default function NoteHeading({ category }: { category: NoteCategory | null }) {
     if (category == null)
         return (
             <motion.div
@@ -29,10 +31,10 @@ export default function NoteHeading({ category }) {
             >
                 <div className="">
                     <h1 className="text-[2rem] font-bold">
-                        {category.attributes?.title}
+                        {category.name.singular}
                     </h1>
                     <p className="text-sm">
-                        {category.attributes?.description}
+                        {category.description}
                     </p>
                 </div>
                 {/* <div>{catInfo.meta.pagination.total} results found</div> */}

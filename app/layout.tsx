@@ -4,8 +4,11 @@ import ClientPageWrapper from "@/components/ClientPageWrapper";
 
 import { meta } from "@/constants/meta";
 import FramerBG from "@/components/FramerBG";
-import { Analytics } from "@vercel/analytics/react";
 import Script from "next/script";
+
+// Self-hosted Umami; tracking is off when no website ID is set (e.g. local dev).
+const UMAMI_URL = process.env.NEXT_PUBLIC_UMAMI_URL ?? "https://analytics.jkdelara.com";
+const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 export const metadata = {
 	...meta,
 	title: {
@@ -33,7 +36,13 @@ export default function RootLayout({
 					<FramerBG />
 				</main>
 			</ClientPageWrapper>
-			<Analytics />
+			{UMAMI_WEBSITE_ID && (
+				<Script
+					src={`${UMAMI_URL}/script.js`}
+					data-website-id={UMAMI_WEBSITE_ID}
+					strategy="afterInteractive"
+				/>
+			)}
 		</html>
 	);
 }

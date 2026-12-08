@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { stripTags } from "@/lib/utils";
+import type { ProjectSummary } from "@/lib/api";
 import clsx from "clsx";
 import Image from "next/image";
 
-export default function FeaturedProjectsBlock({ projects }) {
+export default function FeaturedProjectsBlock({ projects }: { projects: ProjectSummary[] }) {
     return (
         <section>
             <div className="z-[5] md:justify-between pt-12 pb-4 px-8 w-full">
@@ -15,7 +15,7 @@ export default function FeaturedProjectsBlock({ projects }) {
                     </h3>
 
                     <div className="grid md:grid-cols-2 grid-cols-1 gap-8 my-8 md:gap-8 ">
-                        {projects?.data?.map((project, i) => (
+                        {projects.map((project, i) => (
                             <motion.article
                                 initial={{ opacity: 0, translateX: -25 }}
                                 whileInView={{ opacity: 1, translateX: 0 }}
@@ -29,23 +29,18 @@ export default function FeaturedProjectsBlock({ projects }) {
                                 )}
                             >
                                 <Link
-                                    href={
-                                        "/projects/" + project.attributes.slug
-                                    }
+                                    href={"/projects/" + project.slug}
                                     className={clsx(
                                         "flex flex-col md:flex-row items-center justify-center min-h-[12rem] h-full gap-8 p-4 rounded-lg hover:bg-third/25 transition-all",
                                         i == 0 && ""
                                         // "dark:hover:bg-third/25 dark:bg-fourth/25 bg-sixth/25 "
                                     )}
                                 >
-                                    {i == 0 && (
+                                    {i == 0 && project.image && (
                                         <div className="md:w-full h-full flex justify-center">
                                             <Image
-                                                src={
-                                                    project.attributes.image
-                                                        .data.attributes.url
-                                                }
-                                                alt={project.attributes.title}
+                                                src={project.image}
+                                                alt={project.title}
                                                 width={500}
                                                 height={500}
                                                 className="object-cover aspect-video rounded-md opacity-75"
@@ -54,27 +49,17 @@ export default function FeaturedProjectsBlock({ projects }) {
                                     )}
                                     <div className="flex flex-col items-start justify-center gap-4">
                                         <span className="text-2xl font-bold text-left font-catamaran text-eighth">
-                                            {project.attributes.name}
+                                            {project.title}
                                         </span>
                                         <p className="text-sm font-light text-left font-notosans">
-                                            {i == 0
-                                                ? stripTags(
-                                                      project.attributes
-                                                          .description
-                                                  )
-                                                : stripTags(
-                                                      project.attributes
-                                                          .description
-                                                  ).substring(0, 120) + "..."}
+                                            {i == 0 || project.description.length <= 120
+                                                ? project.description
+                                                : project.description.substring(0, 120) + "..."}
                                         </p>
                                         <span className="hidden gap-4 font-mono text-xs font-normal md:flex dark:text-slate-300 text-sixth">
-                                            {project.attributes.technologies.data.map(
-                                                (tech, i) => (
-                                                    <span key={i}>
-                                                        {tech.attributes.name}
-                                                    </span>
-                                                )
-                                            )}
+                                            {project.technologies?.map((tech) => (
+                                                <span key={tech}>{tech}</span>
+                                            ))}
                                         </span>
                                     </div>
                                 </Link>

@@ -22,22 +22,14 @@
         ],
         "baseUrl": ".",
         "paths": {
-            "@/*": ["./*"],
-            "contentlayer/generated": ["./.contentlayer/generated"]
+            "@/*": ["./*"]
         }
     },
     "include": [
         "next-env.d.ts",
         "**/*.ts",
         "**/*.tsx",
-        ".next/types/**/*.ts",
-        "pages/unsplash/unsplash.jpages/spotify/spotify.jsfy.js",
-        "app/page.tsx",
-        "app/(Pages)/dashboard/page.tsx",
-        "app/(Pages)/posts/note/[slug]/page.bk",
-        "constants/socials.ts",
-        "components/FramerBG.tsx",
-        ".contentlayer/generated"
+        ".next/types/**/*.ts"
     ],
     "exclude": ["node_modules"]
 }

@@ -12,8 +12,6 @@ import Link from "next/link";
 import { socials } from "@/constants/socials";
 
 export default function Footer() {
-    // const socials = await getSocials();
-
     const date = new Date();
     return (
         <footer className="w-full mx-auto dark:text-fifth body-font md:w-2/3 my-12 min-h-[4rem] items-center flex justify-center">
@@ -82,12 +80,4 @@ export default function Footer() {
             </div>
         </footer>
     );
-}
-
-async function getSocials() {
-    const res = await fetch(
-        "https://cms.jkdelara.com/api/socials?fields[0]=name&fields[1]=url",
-        { cache: "no-store" }
-    );
-    return res.json();
 }

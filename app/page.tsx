@@ -12,14 +12,14 @@ import WhereBlock from "@/components/WhereBlock";
 import FeaturedProjectsBlock from "@/components/FeaturedProjectsBlock";
 import SkillBlock from "@/components/SkillBlock";
 import CallToAction from "@/components/CallToAction";
+import { api } from "@/lib/api";
+import { randomQuote } from "@/constants/quotes";
 
 export const metadata = { ...meta, title: "Home", alternates: { canonical: "/" } };
 
 export default async function Home() {
-    const data = await getQuote();
-    const notes = await getNotes();
-    const projects = await getProjects();
-    const { quote, quotee } = data;
+    const { quote, quotee } = randomQuote();
+    const projects = await api.projects({ featured: true, limit: 3 });
     return (
         <div className="">
             <IntroBlock />
@@ -58,25 +58,4 @@ function AnimatedBorder({ children }) {
             </div>
         </div>
     );
-}
-const getQuote = async () => {
-    const res = await fetch("http://jkdelara.com/api/quotes");
-    const data = await res.json();
-    return data;
-};
-
-async function getNotes() {
-    const res = await fetch(
-        "https://cms.jkdelara.com/api/posts?populate=*&sort=publishedAt:desc&pagination[pageSize]=3&pagination[page]=1",
-        { next: { revalidate: 120 } }
-    );
-    return res.json();
-}
-
-async function getProjects() {
-    const res = await fetch(
-        "https://cms.jkdelara.com/api/projects?fields[0]=name&fields[1]=description&fields[3]=title&fields[3]=slug&fields[4]=started&populate[links]=*&populate[technologies][fields][0]=name&populate[image][fields][0]=url&sort=publishedAt:desc&pagination[pageSize]=3&pagination[page]=1",
-        { next: { revalidate: 120 } }
-    );
-    return res.json();
 }

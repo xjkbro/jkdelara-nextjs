@@ -2,7 +2,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-export default function SingleProject({ project, i }) {
+import type { ProjectSummary } from "@/lib/api";
+
+export default function SingleProject({ project, i }: { project: ProjectSummary; i: number }) {
     // const regex = /(<([^>]+)>)/gi;
     return (
         <motion.article
@@ -20,20 +22,21 @@ export default function SingleProject({ project, i }) {
         >
             <div className="transition-all rounded-md hover:-translate-y-1 duration-200">
                 <Link
-                    href={"/projects/" + project.attributes.slug}
+                    href={"/projects/" + project.slug}
                     className="group"
                 >
                     <figure>
-                        <Image
-                            src={
-                                project?.attributes?.image?.data?.attributes
-                                    ?.url
-                            }
-                            alt={project.attributes.name}
-                            width={500}
-                            height={200}
-                            className="w-full h-[180px] max-h-[180px] object-cover rounded-[11px] group-hover:brightness-110 transition-all"
-                        />
+                        {project.image ? (
+                            <Image
+                                src={project.image}
+                                alt={project.title}
+                                width={500}
+                                height={200}
+                                className="w-full h-[180px] max-h-[180px] object-cover rounded-[11px] group-hover:brightness-110 transition-all"
+                            />
+                        ) : (
+                            <div className="w-full h-[180px] rounded-[11px] bg-second" />
+                        )}
                         <motion.figcaption
                             initial={{ y: -50, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
@@ -44,7 +47,7 @@ export default function SingleProject({ project, i }) {
                             }}
                         >
                             <p className="mt-2 text-center font-light text-first text-sm dark:text-fifth">
-                                {project.attributes.title}
+                                {project.title}
                             </p>
                         </motion.figcaption>
                     </figure>

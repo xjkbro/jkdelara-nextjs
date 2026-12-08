@@ -2,42 +2,37 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { API_URL } from "@/lib/api";
 
 export default function ContactForm() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
     const [submitted, setSubmitted] = useState("");
+    // Honeypot: hidden from people, so only bots fill it in. The API drops those messages.
+    const [website, setWebsite] = useState("");
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log("Sending");
-        let data = {
-            name,
-            email,
-            message,
-        };
         if (!ValidateEmail(email)) return;
-        fetch("/api/contact", {
-            method: "POST",
-            headers: {
-                Accept: "application/json, text/plain, */*",
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        }).then(async (res) => {
-            const data = await res.json();
-            console.log(res);
-            console.log("Response received");
-            if (res.status === 200 || res.status === 429) {
-                setSubmitted(data.message);
+        try {
+            const res = await fetch(`${API_URL}/contact`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, email, message, website }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                setSubmitted("Thanks! Your message was sent.");
                 setName("");
                 setEmail("");
                 setMessage("");
             } else {
-                setSubmitted("Something went wrong.");
+                setSubmitted(data.error ?? "Something went wrong.");
             }
-        });
+        } catch {
+            setSubmitted("Something went wrong.");
+        }
     };
     return (
         <motion.div
@@ -63,6 +58,16 @@ export default function ContactForm() {
                     </p>
 
                     <form className="mt-10">
+                        <input
+                            type="text"
+                            name="website"
+                            value={website}
+                            onChange={(e) => setWebsite(e.target.value)}
+                            tabIndex={-1}
+                            autoComplete="off"
+                            aria-hidden="true"
+                            className="hidden"
+                        />
                         <div className="grid gap-6 sm:grid-cols-2">
                             <div className="relative z-0">
                                 <input
