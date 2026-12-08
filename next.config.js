@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: [
+        remotePatterns: [
             "api.jkdelara.com",
             "localhost",
             "res.cloudinary.com",
@@ -9,7 +9,7 @@ const nextConfig = {
             "jkdelara.com",
             "jsondelara.com",
             "images.unsplash.com",
-        ],
+        ].map((hostname) => ({ hostname })),
     },
     async redirects() {
         // /posts was an older copy of the notes; send old links to /notes.

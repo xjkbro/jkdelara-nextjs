@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { SITE_URL } from "@/lib/seo";
 
 export const meta: Metadata = {
@@ -64,7 +64,6 @@ export const meta: Metadata = {
     generator: "Next.js",
     applicationName: "JKDELARA",
     referrer: "origin-when-cross-origin",
-    colorScheme: "dark",
     robots: {
         index: true,
         follow: true,
@@ -114,6 +113,10 @@ export const meta: Metadata = {
         creatorId: "1640890839705718784",
         images: ["https://jkdelara.com/favicon/android-chrome-192x192.png"],
     },
+};
+
+export const viewport: Viewport = {
+    colorScheme: "dark",
     themeColor: [
         { media: "(prefers-color-scheme: light)", color: "white" },
         { media: "(prefers-color-scheme: dark)", color: "black" },
