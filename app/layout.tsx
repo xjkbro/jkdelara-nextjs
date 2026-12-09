@@ -6,9 +6,11 @@ import { meta, viewport as siteViewport } from "@/constants/meta";
 import FramerBG from "@/components/FramerBG";
 import Script from "next/script";
 
-// Self-hosted Umami; tracking is off when no website ID is set (e.g. local dev).
+// Self-hosted Umami. Production builds only, so local dev doesn't count visits.
 const UMAMI_URL = process.env.NEXT_PUBLIC_UMAMI_URL ?? "https://analytics.jkdelara.com";
-const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+const UMAMI_WEBSITE_ID =
+	process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "f47e7022-12d0-406c-8d3f-80bc05c2193f";
+const TRACK = process.env.NODE_ENV === "production";
 export const viewport = siteViewport;
 
 export const metadata = {
@@ -38,7 +40,7 @@ export default function RootLayout({
 					<FramerBG />
 				</main>
 			</ClientPageWrapper>
-			{UMAMI_WEBSITE_ID && (
+			{TRACK && (
 				<Script
 					src={`${UMAMI_URL}/script.js`}
 					data-website-id={UMAMI_WEBSITE_ID}
