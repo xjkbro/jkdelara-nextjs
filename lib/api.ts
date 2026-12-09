@@ -1,9 +1,10 @@
 /**
  * Client for jkdelara-api, the shared content API behind jkdelara.com and
  * jsondelara.com. Responses are cached and refreshed every minute, so content
- * edited in the API shows up here without a rebuild.
+ * edited in the CMS shows up here without a rebuild. API_URL includes the
+ * version: https://api.jkdelara.com/v1.
  */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://api.jkdelara.com").replace(
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://api.jkdelara.com/v1").replace(
     /\/+$/,
     ""
 );
@@ -47,6 +48,9 @@ export interface Project extends ProjectSummary {
 
 export interface Category {
     slug: string;
+    name: string;
+    description: string;
+    /** Published notes in the category */
     count: number;
 }
 

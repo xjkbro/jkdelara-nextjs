@@ -21,7 +21,7 @@ export default function NoteNav({
     results: number;
 }) {
     for (const cat of categories) {
-        navLinks[`/notes/${cat.slug}`] = { name: categoryInfo(cat.slug).name.singular };
+        navLinks[`/notes/${cat.slug}`] = { name: cat.name || categoryInfo(cat.slug).name.singular };
     }
     let pathname = usePathname() || "/notes";
 

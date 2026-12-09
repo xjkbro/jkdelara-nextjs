@@ -4,6 +4,7 @@ const nextConfig = {
         remotePatterns: [
             "api.jkdelara.com",
             "localhost",
+            "api.localhost",
             "res.cloudinary.com",
             "i.scdn.co",
             "jkdelara.com",
