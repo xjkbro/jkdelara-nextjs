@@ -4,7 +4,7 @@
  * edited in the CMS shows up here without a rebuild. API_URL includes the
  * version: https://api.jkdelara.com/v1.
  */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://api.jkdelara.com/v1").replace(
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.jkdelara.com/v1").replace(
     /\/+$/,
     ""
 );

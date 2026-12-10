@@ -4,7 +4,7 @@
  * pages point their canonical URL there; pages unique to this site point to
  * themselves.
  */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://jsondelara.com";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://jsondelara.com";
 export const PRIMARY_SITE_URL = "https://jkdelara.com";
 
 /**

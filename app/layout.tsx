@@ -7,9 +7,9 @@ import FramerBG from "@/components/FramerBG";
 import Script from "next/script";
 
 // Self-hosted Umami. Production builds only, so local dev doesn't count visits.
-const UMAMI_URL = process.env.NEXT_PUBLIC_UMAMI_URL ?? "https://analytics.jkdelara.com";
+const UMAMI_URL = process.env.NEXT_PUBLIC_UMAMI_URL || "https://analytics.jkdelara.com";
 const UMAMI_WEBSITE_ID =
-	process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "f47e7022-12d0-406c-8d3f-80bc05c2193f";
+	process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "f47e7022-12d0-406c-8d3f-80bc05c2193f";
 const TRACK = process.env.NODE_ENV === "production";
 export const viewport = siteViewport;
 
