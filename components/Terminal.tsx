@@ -7,6 +7,7 @@ const consoleText = IBM_Plex_Mono({
 });
 import { socials } from "@/constants/socials";
 import { motion, useDragControls } from "framer-motion";
+import { RESUME_URL } from "@/lib/api";
 
 export const commandLibrary = [
     {
@@ -51,11 +52,11 @@ export const commandLibrary = [
     },
     {
         name: "cv",
-        output: "<a class='text-eighth hover:underline' href='https://jkdelara.com/Resume2023.pdf'>Jason-Kyle De Lara's CV</a>",
+        output: `<a class='text-eighth hover:underline' href='${RESUME_URL}' target='_blank' rel='noreferrer'>Jason-Kyle De Lara's CV</a>`,
     },
     {
         name: "resume",
-        output: "<a class='text-eighth hover:underline' href='https://jkdelara.com/Resume2023.pdf'>Jason-Kyle De Lara's Resume</a>",
+        output: `<a class='text-eighth hover:underline' href='${RESUME_URL}' target='_blank' rel='noreferrer'>Jason-Kyle De Lara's Resume</a>`,
     },
     {
         name: "cd",

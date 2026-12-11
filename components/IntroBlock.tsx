@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { faAngleDoubleDown } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { RESUME_URL } from "@/lib/api";
 
 export default function IntroBlock() {
     return (
@@ -50,8 +51,9 @@ export default function IntroBlock() {
                             damping: 10,
                         }}
                         className="block font-bold text-[1.5rem] bg-eighth hover:bg-seventh rounded-full p-2 w-24 text-white text-center mt-2"
-                        href="/Resume2023.pdf"
-                        download
+                        href={RESUME_URL}
+                        target="_blank"
+                        rel="noreferrer"
                     >
                         <FontAwesomeIcon
                             icon={faAngleDoubleDown}

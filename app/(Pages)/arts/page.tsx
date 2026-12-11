@@ -1,18 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
+import { api, type Art } from "@/lib/api";
 import ImageModal from "./imageModal";
-import "../../../public/spinner.svg";
-import { Suspense } from "react";
-// import AnimateImg from "./AnimateImg";
 
 export const metadata = {
     title: "Arts",
     alternates: { canonical: "/arts" },
 };
 
-export default async function Art() {
-    const arts = await getArt();
-    // const regex = /(<([^>]+)>)/gi;
+export default async function Arts() {
+    const arts = await getArts();
+
     return (
         <section className="w-[90vw] md:w-2/3 mx-auto">
             <div className="mb-4 ">
@@ -31,35 +28,23 @@ export default async function Art() {
                 </p>
             </div>
 
-            {/* <Suspense fallback={<>Loading</>}> */}
-
-            {/* <div id="art-system" className="grid gap-4 md:grid-cols-4">
-                {arts.data.map((art, i) => (
-                    <AnimateImg key={art.id} art={art} i={i} />
-                ))}
-            </div> */}
             <div id="art-system" className="grid gap-4 md:grid-cols-4">
-                {arts.data.map((art, i) => (
+                {arts.map((art, i) => (
                     <article key={art.id} className="w-full h-full">
                         <ImageModal art={art} i={i} />
                     </article>
                 ))}
             </div>
-            {/* </Suspense>  */}
         </section>
     );
 }
 
-// TODO: photos lived in the old Strapi CMS, which is gone. Until they move to
-// the API, the gallery renders empty instead of failing the build.
-async function getArt() {
+// The gallery is a nice-to-have: if the API is down, render it empty rather
+// than failing the page or the build.
+async function getArts(): Promise<Art[]> {
     try {
-        const res = await fetch(
-            "https://cms.jkdelara.com/api/photos?populate[photograph][fields][0]=url",
-            { next: { revalidate: 120 } }
-        );
-        return await res.json();
+        return await api.arts();
     } catch {
-        return { data: [] };
+        return [];
     }
 }

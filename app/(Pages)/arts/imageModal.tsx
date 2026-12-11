@@ -1,152 +1,89 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import useSWR from "swr";
-const toBase64 = (str: string) => {
-    return typeof window === "undefined"
-        ? Buffer.from(str).toString("base64")
-        : window.btoa(str);
-};
+import type { Art } from "@/lib/api";
 
-export const createSvgShimmer = (width: number, height: number): string => {
-    const shimmer = `
-          <svg width="${width}" height="${height}" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-              <defs>
-                  <linearGradient id="g">
-                      <stop stop-color="#333" offset="20%" />
-                      <stop stop-color="#222" offset="50%" />
-                      <stop stop-color="#333" offset="70%" />
-                  </linearGradient>
-              </defs>
-              <rect width="${width}" height="${height}" fill="#333" />
-              <rect id="r" width="${width}" height="${height}" fill="url(#g)" />
-              <animate xlink:href="#r" attributeName="x" from="-${width}" to="${width}" dur="1s" repeatCount="indefinite" />
-          </svg>
-      `;
+const altText = (art: Art) =>
+    "artbyjkd " + (art.title || art.description || "photograph");
 
-    return `data:image/svg+xml;base64,${toBase64(shimmer)}`;
-};
+export default function ImageModal({ art, i }: { art: Art; i: number }) {
+    const [open, setOpen] = useState(false);
 
-async function fetcher(id) {
-    if (id) {
-        const res = await fetch(
-            "https://cms.jkdelara.com/api/photos/" +
-                id +
-                "?populate[photograph][fields][0]=url"
-        );
-        return res.json();
-    }
-    return { error: "error" };
-}
-
-export default function ImageModal({ art, i }) {
-    const regex = /(<([^>]+)>)/gi;
-
-    const [shouldFetch, setShouldFetch] = useState(false);
-    const [fetchID, setfetchID] = useState(null);
-
-    const { data } = useSWR(!shouldFetch && fetchID ? null : fetchID, fetcher);
-    function handleClick(e, id) {
-        // console.log(id)
-        setfetchID(id);
-        setShouldFetch(true);
-    }
-    useEffect(() => {}, [fetchID, shouldFetch]);
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [open]);
 
     return (
-        <AnimatePresence>
-            {shouldFetch ? (
-                // <div className="w-full h-full">
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                    className="fixed top-0 left-0 z-10 flex items-center justify-center object-contain w-full h-full bg-black/70"
-                    onClick={() => setShouldFetch(false)}
-                >
+        <>
+            <AnimatePresence>
+                {open && (
                     <motion.div
-                        initial={{
-                            opacity: 0,
-                            translateY: 50,
-                        }}
-                        animate={{ opacity: 1, translateY: 0 }}
-                        transition={{
-                            type: "spring",
-                            stiffness: 100,
-                            duration: 1,
-                            delay: 0.3 * i,
-                        }}
-                        className=" flex flex-col justify-center items-center w-[90%] md:w-fit"
-                        onClick={() => setShouldFetch(false)}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed top-0 left-0 z-10 flex items-center justify-center w-full h-full bg-black/70"
+                        onClick={() => setOpen(false)}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={art.title || "Photograph"}
                     >
-                        {data ? (
-                            <figure>
-                                <Image
-                                    src={
-                                        data.data?.attributes?.photograph?.data
-                                            ?.attributes?.url
-                                    }
-                                    alt={
-                                        "artbyjkd " +
-                                        art?.attributes?.summary?.replace(
-                                            regex,
-                                            ""
-                                        )
-                                    }
-                                    className="!h-[95%]"
-                                    width={1000}
-                                    height={1000}
-                                    quality={100}
-                                />
-                                <figcaption className="h-8">
-                                    {/* EXIF DATA DISPLAY */}
+                        <motion.figure
+                            initial={{ opacity: 0, translateY: 50 }}
+                            animate={{ opacity: 1, translateY: 0 }}
+                            transition={{ type: "spring", stiffness: 100, duration: 1 }}
+                            className="flex flex-col items-center justify-center w-[90%] md:w-fit max-h-[95vh]"
+                        >
+                            <Image
+                                src={art.image}
+                                alt={altText(art)}
+                                className="max-h-[85vh] w-auto object-contain"
+                                width={1600}
+                                height={1600}
+                                quality={90}
+                            />
+                            {(art.title || art.description) && (
+                                <figcaption className="mt-2 text-sm text-center text-white">
+                                    {art.title && <span className="font-bold">{art.title}</span>}
+                                    {art.title && art.description && " · "}
+                                    {art.description}
                                 </figcaption>
-                            </figure>
-                        ) : (
-                            <figure>
-                                <Image
-                                    alt="Loading..."
-                                    src="/spinner.svg"
-                                    width={50}
-                                    height={50}
-                                />
-                            </figure>
-                        )}
+                            )}
+                        </motion.figure>
                     </motion.div>
-                </motion.div>
-            ) : (
-                // </div>
-
-                <></>
-            )}
+                )}
+            </AnimatePresence>
             <motion.div
-                initial={{
-                    opacity: 0,
-                    translateY: 50,
-                }}
+                initial={{ opacity: 0, translateY: 50 }}
                 animate={{ opacity: 1, translateY: 0 }}
                 transition={{
                     type: "spring",
                     stiffness: 100,
                     duration: 1,
-                    delay: 0.3 * i,
+                    delay: 0.1 * Math.min(i, 12),
                 }}
                 className="w-full h-full"
             >
-                <Image
-                    src={art?.attributes?.photograph?.data?.attributes?.url}
-                    priority
-                    alt={
-                        "artbyjkd " +
-                        art?.attributes?.summary?.replace(regex, "")
-                    }
-                    width={300}
-                    height={300}
-                    className="hover:cursor-pointer rounded-[11px]"
-                    onClick={(e) => handleClick(e, art?.id)}
-                />
+                <button
+                    type="button"
+                    onClick={() => setOpen(true)}
+                    className="block w-full h-full"
+                    aria-label={`Open ${art.title || "photograph"}`}
+                >
+                    <Image
+                        src={art.image}
+                        priority={i < 8}
+                        alt={altText(art)}
+                        width={300}
+                        height={300}
+                        className="hover:cursor-pointer rounded-[11px] aspect-square object-cover w-full"
+                    />
+                </button>
             </motion.div>
-        </AnimatePresence>
+        </>
     );
 }

@@ -75,6 +75,20 @@ export interface Social {
     url: string;
 }
 
+export interface Art {
+    id: number;
+    /** Empty when the piece has no title */
+    title: string;
+    description: string | null;
+    /** The full-size image URL */
+    image: string;
+    /** When it was added, ISO 8601 */
+    date: string;
+}
+
+/** Always the newest resume revision uploaded in the CMS. */
+export const RESUME_URL = `${API_URL}/resume`;
+
 async function request<T>(path: string): Promise<T> {
     const res = await fetch(`${API_URL}${path}`, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`API ${path}: ${res.status}`);
@@ -107,4 +121,5 @@ export const api = {
     experience: (opts: { type?: Experience["type"]; featured?: boolean } = {}) =>
         request<Experience[]>(`/experience${query(opts)}`),
     socials: () => request<Social[]>("/socials"),
+    arts: () => request<Art[]>("/arts"),
 };
