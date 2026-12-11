@@ -1,8 +1,10 @@
 "use client";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import type { Profile } from "@/lib/api";
 
-export default function AboutBlock() {
+export default function AboutBlock({ profile }: { profile: Profile }) {
+    const role = profile.current_role;
     return (
         <motion.section
             initial={{ opacity: 0, translateY: 25 }}
@@ -31,44 +33,19 @@ export default function AboutBlock() {
                         <h3 className="text-[2rem] md:text-[3rem] font-black">
                             Who
                         </h3>
-                        <p className="mb-2 font-light md:text-justify font-notosans">
-                            Hello, my name is Jason-Kyle but I really go by
-                            Jason. I like to create things. Whether that be
-                            programs, apps, videos, food, gadgets, etc.
-                            I&apos;ve always been a creative person with big
-                            ideas. I want to make an impact in the world and
-                            create something that will benefit many people.
-                        </p>
-                        <p className="mb-2 font-light md:text-justify font-notosans">
-                            I started my coding journey at the age of 12 when I
-                            found out about a platform called{" "}
-                            <a
-                                className="font-normal underline text-eighth"
-                                href="https://www.gaiaonline.com/"
-                            >
-                                GaiaOnline
-                            </a>
-                            . A social media platform that catered to anime and
-                            video game lovers. They had great customization
-                            options for their profiles that gave me exposure to
-                            HTML and CSS.
-                        </p>
-                        <p className="mb-2 font-light md:text-justify font-notosans">
-                            Today, I am fortunate enough to be working at{" "}
-                            <a
-                                className="font-normal underline text-eighth"
-                                href="https://www.icpdas-usa.com/"
-                            >
-                                ICP DAS USA
-                            </a>{" "}
-                            as their web master. My main focus is to drive the
-                            company forward by bringing their ideas to real life
-                            with recent technologies. With the help of VS Code,
-                            Chrome, and a scoop of preworkout, I help transform
-                            business ideas into tangible full scale
-                            applications. Let&apos;s build something together!
-                            😁
-                        </p>
+                        <div
+                            className="font-light md:text-justify font-notosans [&_p]:mb-2 [&_a]:font-normal [&_a]:underline [&_a]:text-eighth"
+                            dangerouslySetInnerHTML={{ __html: profile.bio_html }}
+                        />
+                        {role && (
+                            <p className="mb-2 font-light md:text-justify font-notosans">
+                                Right now I&apos;m a {role.title} at{" "}
+                                <span className="font-normal">
+                                    {role.organization}
+                                </span>
+                                .
+                            </p>
+                        )}
                         <p className="mb-2 font-light md:text-justify font-notosans">
                             Here are a few technologies I&apos;ve been working
                             with recently:
@@ -107,11 +84,11 @@ export default function AboutBlock() {
                         >
                             <Image
                                 className="mx-auto bg-transparent rounded-full w-[300px] h-[300px]"
-                                src="/feature.png"
+                                src={profile.photo ?? "/feature.png"}
                                 priority
                                 width={300}
                                 height={300}
-                                alt="Photo of Jason Kyle De Lara"
+                                alt={`Photo of ${profile.name}`}
                             />
                         </div>
                     </div>

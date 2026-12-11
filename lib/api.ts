@@ -86,6 +86,25 @@ export interface Art {
     date: string;
 }
 
+export interface Profile {
+    name: string;
+    headline: string;
+    /** A sentence or two, for intros and meta descriptions */
+    short_bio: string;
+    location: string | null;
+    photo: string | null;
+    /** The newest ongoing job in experience; null between jobs */
+    current_role: {
+        title: string;
+        organization: string;
+        location: string | null;
+        start: string;
+    } | null;
+    /** The long bio, rendered */
+    bio_html: string;
+    bio_markdown: string;
+}
+
 /** Always the newest resume revision uploaded in the CMS. */
 export const RESUME_URL = `${API_URL}/resume`;
 
@@ -122,4 +141,6 @@ export const api = {
         request<Experience[]>(`/experience${query(opts)}`),
     socials: () => request<Social[]>("/socials"),
     arts: () => request<Art[]>("/arts"),
+    /** Null until the profile is filled in in the CMS. */
+    profile: () => find<Profile>("/profile"),
 };

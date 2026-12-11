@@ -1,6 +1,5 @@
 // "use client"
 import DisplayQuote from "@/components/DisplayQuote";
-import Introduction from "@/components/introduction";
 
 import { meta } from "@/constants/meta";
 import Terminal from "@/components/Terminal";
@@ -12,18 +11,40 @@ import WhereBlock from "@/components/WhereBlock";
 import FeaturedProjectsBlock from "@/components/FeaturedProjectsBlock";
 import SkillBlock from "@/components/SkillBlock";
 import CallToAction from "@/components/CallToAction";
-import { api } from "@/lib/api";
+import { api, type Profile } from "@/lib/api";
+import type { Metadata } from "next";
 import { randomQuote } from "@/constants/quotes";
 
-export const metadata = { ...meta, title: "Home", alternates: { canonical: "/" } };
+export async function generateMetadata(): Promise<Metadata> {
+    const profile = await api.profile();
+    const description = profile ? describe(profile) : meta.description;
+
+    return {
+        ...meta,
+        title: "Home",
+        description,
+        alternates: { canonical: "/" },
+        openGraph: { ...meta.openGraph, description: description ?? undefined },
+        twitter: { ...meta.twitter, description: description ?? undefined },
+    };
+}
+
+function describe(profile: Profile) {
+    return profile.location
+        ? `${profile.short_bio} Based in ${profile.location}.`
+        : profile.short_bio;
+}
 
 export default async function Home() {
     const { quote, quotee } = randomQuote();
-    const projects = await api.projects({ featured: true, limit: 3 });
+    const [projects, profile] = await Promise.all([
+        api.projects({ featured: true, limit: 3 }),
+        api.profile(),
+    ]);
     return (
         <div className="">
-            <IntroBlock />
-            <AboutBlock />
+            <IntroBlock name={profile?.name} />
+            {profile && <AboutBlock profile={profile} />}
             <DisplayQuote quote={quote} quotee={quotee} />
             {/* <div className="bg-red-500 -ml-[5%] -mr-[5%] md:-ml-[100%] md:-mr-[100%] overflow-hidden h-12">
                 lkjalsd

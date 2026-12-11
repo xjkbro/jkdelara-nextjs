@@ -5,7 +5,7 @@ import { faAngleDoubleDown } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { RESUME_URL } from "@/lib/api";
 
-export default function IntroBlock() {
+export default function IntroBlock({ name = "Jason-Kyle De Lara" }: { name?: string }) {
     return (
         <section>
             <motion.div
@@ -21,7 +21,7 @@ export default function IntroBlock() {
                 >
                     <div className="flex flex-col">
                         <h1 className="order-2 text-[1.5rem] md:text-[2rem] font-bold flex md:block flex-col mb-8 md:mb-4">
-                            <span>I&apos;m Jason-Kyle De Lara.</span>{" "}
+                            <span>I&apos;m {name}.</span>{" "}
                             <span className="px-1">Developer. </span>{" "}
                             <span className="px-1">Dreamer.</span>{" "}
                             <span className="px-1">Creator.</span>
